@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Atividade Prática — Hardening e Auditoria de Servidores Linux</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 14mm 15mm 14mm;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: #1e293b;
+      line-height: 1.48;
+      font-size: 9.8pt;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    /* Capa / Cabeçalho */
+    .cover {
+      border: 1px solid #cbd5e1;
+      border-top: 6px solid #0f172a;
+      border-radius: 6px;
+      padding: 24px 26px;
+      margin-bottom: 22px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+    }
+
+    .cover .badge {
+      display: inline-block;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 8.5pt;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 4px;
+      margin-bottom: 10px;
+    }
+
+    .cover h1 {
+      font-size: 19pt;
+      color: #0f172a;
+      margin: 4px 0 6px 0;
+      line-height: 1.25;
+      border: none;
+      padding: 0;
+    }
+
+    .cover .subtitle {
+      font-size: 10.5pt;
+      color: #475569;
+      margin: 0 0 18px 0;
+    }
+
+    .id-grid {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 9.6pt;
+    }
+
+    .id-grid td {
+      padding: 6px 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .id-grid td.label {
+      width: 24%;
+      background: #f1f5f9;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    /* Títulos de Seção */
+    h2 {
+      font-size: 13.5pt;
+      color: #0f172a;
+      border-bottom: 2px solid #0f766e;
+      padding-bottom: 4px;
+      margin: 22px 0 10px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 11.2pt;
+      color: #1e3a5f;
+      margin: 16px 0 6px 0;
+      page-break-after: avoid;
+      break-after: avoid;
+    }
+
+    p {
+      margin: 0 0 9px 0;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin: 4px 0 10px 0;
+      padding-left: 20px;
+    }
+
+    li {
+      margin-bottom: 2.5px;
+    }
+
+    /* Código */
+    code {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 9pt;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    pre {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 8.6pt;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 5px;
+      overflow-x: auto;
+      margin: 8px 0 12px 0;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-word;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+
+    /* Tabelas */
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 14px 0;
+      font-size: 9.2pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    table.data-table th {
+      background: #0f172a;
+      color: #ffffff;
+      text-align: left;
+      padding: 7px 9px;
+      font-weight: 600;
+      border: 1px solid #0f172a;
+    }
+
+    table.data-table td {
+      padding: 6px 9px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+
+    table.data-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    /* Cards de destaque */
+    .callout {
+      border-left: 4px solid #0f766e;
+      background: #f0fdfa;
+      padding: 10px 14px;
+      border-radius: 0 5px 5px 0;
+      margin: 10px 0 14px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .callout strong {
+      color: #115e59;
+    }
+
+    .kpi-row {
+      display: flex;
+      gap: 10px;
+      margin: 12px 0 16px 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .kpi-card {
+      flex: 1;
+      border: 1px solid #cbd5e1;
+      border-top: 4px solid #0f766e;
+      border-radius: 5px;
+      padding: 10px 12px;
+      text-align: center;
+      background: #f8fafc;
+    }
+
+    .kpi-card .kpi-label {
+      font-size: 8.3pt;
+      text-transform: uppercase;
+      color: #475569;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-card .kpi-value {
+      font-size: 16pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 3px 0;
+    }
+
+    .kpi-card .kpi-delta {
+      font-size: 8.5pt;
+      color: #0f766e;
+      font-weight: 600;
+    }
+
+    /* Evidências / Figuras */
+    figure {
+      margin: 8px 0 12px 0;
+      padding: 7px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      text-align: center;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    figure img {
+      max-width: 100%;
+      max-height: 82mm;
+      width: auto;
+      height: auto;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    figcaption {
+      font-size: 8.8pt;
+      color: #334155;
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    figcaption strong {
+      color: #0f172a;
+    }
+
+    /* Tags de status */
+    .tag-ok {
+      display: inline-block;
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 600;
+      font-size: 8.2pt;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    .tag-pending {
+      display: inline-block;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 600;
+      font-size: 8.2pt;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+
+    /* Questões de pesquisa */
+    .qa-item {
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #1e3a5f;
+      border-radius: 0 5px 5px 0;
+      padding: 10px 13px;
+      margin-bottom: 11px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .qa-item .q-title {
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 5px;
+      font-size: 10pt;
+    }
+
+    .qa-item p {
+      margin: 0;
+      font-size: 9.6pt;
+    }
+
+    .page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      padding-top: 6px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 8.4pt;
+      color: #64748b;
+      text-align: center;
+      page-break-before: avoid;
+      break-before: avoid;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. IDENTIFICAÇÃO -->
+  <div class="cover">
+    <span class="badge">Módulo: DevSecOps e Segurança da Infra</span>
+    <h1>Relatório de Atividade Prática:<br>Hardening e Auditoria de Servidores Linux</h1>
+    <p class="subtitle">Implementação de medidas de endurecimento (hardening), controle de acesso, firewall, proteção contra força bruta, atualizações automáticas e auditoria comparativa com Lynis.</p>
+
+    <table class="id-grid">
+      <tr>
+        <td class="label">Aluna</td>
+        <td>Mariana Monteiro</td>
+        <td class="label">Modalidade</td>
+        <td>Individual</td>
+      </tr>
+      <tr>
+        <td class="label">Distribuição Linux</td>
+        <td>Ubuntu Server 22.04.5 LTS (Jammy Jellyfish)</td>
+        <td class="label">Kernel</td>
+        <td><code>5.15.0-208-generic</code> (x86_64)</td>
+      </tr>
+      <tr>
+        <td class="label">Provisionamento</td>
+        <td>Vagrant + Oracle VirtualBox 7.2 (<code>ubuntu/jammy64</code>)</td>
+        <td class="label">Data</td>
+        <td>Dezembro de 2026</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- 2. AMBIENTE -->
+  <h2>1. Identificação e Descrição do Ambiente</h2>
+  <p>
+    Para a realização segura da prática sem impactar a máquina hospedeira, foi provisionado um servidor virtual local utilizando <strong>Vagrant</strong> e <strong>VirtualBox</strong> a partir da box oficial <code>ubuntu/jammy64</code> (Ubuntu Server 22.04.5 LTS). Antes de qualquer modificação de segurança, foi criado o snapshot <code>inicial</code> para garantir reversibilidade completa do laboratório.
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Parâmetro</th>
+        <th>Configuração Aplicada</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Box / Sistema Operacional</td>
+        <td><code>ubuntu/jammy64</code> — Ubuntu 22.04.5 LTS (Kernel <code>5.15.0-208-generic</code>)</td>
+      </tr>
+      <tr>
+        <td>Hostname / Nome da VM</td>
+        <td><code>ubuntu-hardening</code> (VirtualBox: <code>ubuntu-hardening-lab</code>)</td>
+      </tr>
+      <tr>
+        <td>Recursos Alocados</td>
+        <td>2 vCPUs e 2048 MB de memória RAM</td>
+      </tr>
+      <tr>
+        <td>Interfaces de Rede</td>
+        <td><code>enp0s3</code> (NAT: <code>10.0.2.15/24</code>) e <code>enp0s8</code> (Rede privada Host-Only: <code>192.168.56.10/24</code>)</td>
+      </tr>
+      <tr>
+        <td>Acesso Administrativo Inicial</td>
+        <td>SSH via <code>vagrant ssh</code> (posteriormente migrado para usuário <code>mariana</code> via chave Ed25519)</td>
+      </tr>
+      <tr>
+        <td>Ponto de Restauração</td>
+        <td>Snapshot <code>inicial</code> salvo via <code>vagrant snapshot save inicial</code> antes do hardening</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <pre><code>Vagrant.configure("2") do |config|
+  config.vm.box = "ubuntu/jammy64"
+  config.vm.hostname = "ubuntu-hardening"
+  config.vm.network "private_network", ip: "192.168.56.10"
+  config.vm.provider "virtualbox" do |vb|
+    vb.name = "ubuntu-hardening-lab"
+    vb.memory = "2048"
+    vb.cpus = 2
+  end
+end</code></pre>
+
+  <figure>
+    <img src="evidencias/01-ambiente-host.png" alt="Status do Vagrant, ping na rede privada e snapshot inicial">
+    <figcaption><strong>Figura 1:</strong> Verificação da VM ativa (<code>vagrant status</code>), teste de conectividade pela rede privada (<code>192.168.56.10</code>) e confirmação do snapshot <code>inicial</code>.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="evidencias/02-ambiente-vm.png" alt="Versão do Ubuntu, kernel e interfaces de rede na VM">
+    <figcaption><strong>Figura 2:</strong> Confirmação do sistema operacional (Ubuntu 22.04.5 LTS), kernel <code>5.15.0-208-generic</code> e endereçamento IPv4 das interfaces <code>enp0s3</code> e <code>enp0s8</code>.</figcaption>
+  </figure>
+
+  <!-- 3. INVENTÁRIO INICIAL -->
+  <h2>2. Inventário Inicial e Redução da Superfície de Ataque (Etapa 1)</h2>
+
+  <h3>2.1 Portas em escuta, processos associados e serviços ativos</h3>
+  <p>
+    Antes de iniciar o hardening, realizou-se o levantamento das portas em escuta e respectivos processos utilizando <code>sudo ss -tulpn</code>, bem como a listagem dos serviços ativos em execução via <code>systemctl list-units --type=service --state=running</code>.
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Protocolo</th>
+        <th>Endereço : Porta</th>
+        <th>Estado</th>
+        <th>Processo (PID)</th>
+        <th>Finalidade / Análise</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>TCP</td>
+        <td><code>0.0.0.0:22</code> e <code>[::]:22</code></td>
+        <td>LISTEN</td>
+        <td><code>sshd</code> (PID 743)</td>
+        <td>Servidor OpenSSH — essencial para administração remota; exposto em todas as interfaces, exigindo hardening e firewall.</td>
+      </tr>
+      <tr>
+        <td>UDP / TCP</td>
+        <td><code>127.0.0.53%lo:53</code></td>
+        <td>UNCONN / LISTEN</td>
+        <td><code>systemd-resolve</code> (PID 595)</td>
+        <td>Resolvedor DNS stub local — escuta apenas na interface loopback, sem exposição externa.</td>
+      </tr>
+      <tr>
+        <td>UDP</td>
+        <td><code>10.0.2.15%enp0s3:68</code></td>
+        <td>UNCONN</td>
+        <td><code>systemd-network</code> (PID 1018)</td>
+        <td>Cliente DHCP na interface NAT (<code>enp0s3</code>) para conectividade de saída.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    Foram identificados <strong>18 serviços ativos</strong> no boot inicial: <code>cron</code>, <code>dbus</code>, <code>getty@tty1</code>, <code>irqbalance</code>, <code>multipathd</code>, <code>networkd-dispatcher</code>, <code>rsyslog</code>, <code>serial-getty@ttyS0</code>, <code>snapd</code>, <code>ssh</code>, <code>systemd-journald</code>, <code>systemd-logind</code>, <code>systemd-networkd</code>, <code>systemd-resolved</code>, <code>systemd-timesyncd</code>, <code>systemd-udevd</code>, <code>unattended-upgrades</code> e <code>user@1000</code>.
+  </p>
+
+  <figure>
+    <img src="evidencias/03-inventario-portas-servicos.png" alt="Inventário de portas abertas e serviços ativos">
+    <figcaption><strong>Figura 3:</strong> Levantamento de portas em escuta com processos associados (<code>sudo ss -tulpn</code>) e serviços ativos no servidor.</figcaption>
+  </figure>
+
+  <h3>2.2 Identificação e remoção de pacotes desnecessários</h3>
+  <p>
+    No inventário inicial de pacotes (<code>dpkg-query -W | wc -l</code>), o servidor apresentava <strong>592 pacotes instalados</strong>. Dentre os pacotes inspecionados, destacaram-se utilitários não essenciais à finalidade de um servidor seguro, incluindo <code>telnet</code>, <code>ftp</code>, <code>tnftp</code>, <code>apport</code>, <code>byobu</code>, <code>plymouth</code>, <code>landscape-common</code>, <code>screen</code>, <code>tmux</code> e <code>snapd</code>.
+  </p>
+
+  <figure>
+    <img src="evidencias/04-inventario-pacotes.png" alt="Inventário de pacotes instalados e candidatos à remoção">
+    <figcaption><strong>Figura 4:</strong> Contagem inicial (592 pacotes) e identificação de pacotes desnecessários ou inseguros instalados por padrão.</figcaption>
+  </figure>
+
+  <p>
+    Após a execução da auditoria inicial com Lynis (que adicionou os pacotes <code>lynis</code> e <code>menu</code>), foram removidos os pacotes <strong><code>telnet</code></strong>, <strong><code>ftp</code></strong> e <strong><code>tnftp</code></strong> (junto ao metapacote dependente <code>ubuntu-standard</code>) com <code>sudo apt purge -y telnet ftp tnftp &amp;&amp; sudo apt autoremove -y</code>, reduzindo o total para <strong>590 pacotes</strong>.
+  </p>
+
+  <div class="callout">
+    <strong>Justificativa da remoção:</strong> <code>telnet</code> e <code>ftp</code>/<code>tnftp</code> implementam protocolos legados que transmitem credenciais e dados em <strong>texto claro (sem criptografia)</strong>, ficando vulneráveis à interceptação (sniffing) e ataques man-in-the-middle. Além de desnecessários para o servidor, podem ser utilizados por invasores para movimentação lateral ou exfiltração em caso de comprometimento. Suas funções são completamente substituídas por <strong>SSH</strong> e <strong>SFTP</strong>.
+  </div>
+
+  <figure>
+    <img src="evidencias/06-remocao-pacotes.png" alt="Confirmação da remoção dos pacotes telnet, ftp e tnftp">
+    <figcaption><strong>Figura 5:</strong> Comprovação da remoção completa de <code>telnet</code>, <code>ftp</code> e <code>tnftp</code> via <code>dpkg -l</code> e nova contagem de pacotes (590).</figcaption>
+  </figure>
+
+  <h3>2.3 Importância de instalações mínimas (Minimal/Core)</h3>
+  <p>
+    Utilizar imagens ou instalações mínimas (<em>Minimal/Core</em>) é uma das bases do hardening de infraestrutura, pois aplica diretamente o princípio da redução da superfície de ataque:
+  </p>
+  <ul>
+    <li><strong>Menor exposição a vulnerabilidades (CVEs):</strong> cada pacote, biblioteca ou binário adicional representa código potencialmente vulnerável que pode ser explorado.</li>
+    <li><strong>Menos serviços e portas abertas:</strong> instalações enxutas evitam daemons ativos desnecessariamente, reduzindo vetores de invasão pela rede.</li>
+    <li><strong>Manutenção e patches mais rápidos:</strong> menos pacotes implicam ciclos de atualização mais curtos, menor risco de conflitos e menor consumo de CPU, RAM e disco.</li>
+    <li><strong>Menor disponibilidade de ferramentas para atacantes:</strong> dificulta ações pós-exploração (<em>living off the land</em>), removendo utilitários de rede e diagnóstico dispensáveis em produção.</li>
+  </ul>
+
+  <!-- 4. IMPLEMENTAÇÕES -->
+  <h2>3. Implementações de Hardening e Evidências</h2>
+
+  <h3>3.1 Etapa 2 — Hardening do SSH</h3>
+  <p>
+    Como o acesso remoto é um dos principais alvos de ataques automatizados, implementou-se um conjunto completo de controles para proteger o OpenSSH:
+  </p>
+  <ol>
+    <li><strong>Criação de usuário administrativo dedicado:</strong> criou-se o usuário <code>mariana</code> (UID 1002) com <code>sudo adduser mariana</code> e concedeu-se permissão administrativa via grupo <code>sudo</code> (<code>sudo usermod -aG sudo mariana</code>).</li>
+    <li><strong>Geração de par de chaves Ed25519:</strong> na máquina hospedeira (Windows), gerou-se um par de chaves assimétricas utilizando o algoritmo moderno <strong>Ed25519</strong> (<code>ssh-keygen -t ed25519</code>).</li>
+    <li><strong>Instalação da chave pública e teste prévio:</strong> a chave pública foi instalada em <code>/home/mariana/.ssh/authorized_keys</code> com permissões restritivas (<code>chmod 700</code> no diretório <code>.ssh</code> e <code>chmod 600</code> no arquivo) e o login sem senha foi testado com sucesso antes de alterar a configuração do servidor.</li>
+    <li><strong>Endurecimento do <code>/etc/ssh/sshd_config</code>:</strong> após backup do arquivo original (<code>sshd_config.bak</code>) e remoção de eventuais diretivas conflitantes em <code>/etc/ssh/sshd_config.d/</code>, aplicaram-se as diretivas obrigatórias (<code>PermitRootLogin no</code>, <code>PasswordAuthentication no</code>, <code>MaxAuthTries 3</code>, <code>AllowUsers mariana</code>) e diretivas complementares recomendadas pelo Lynis (<code>PubkeyAuthentication yes</code>, <code>X11Forwarding no</code>, <code>AllowTcpForwarding no</code>, <code>AllowAgentForwarding no</code>, <code>LogLevel VERBOSE</code>, <code>MaxSessions 2</code>, <code>ClientAliveCountMax 2</code>, <code>TCPKeepAlive no</code> e <code>Compression no</code>).</li>
+    <li><strong>Validação:</strong> a sintaxe foi validada com <code>sudo sshd -t</code>, o serviço reiniciado e os parâmetros efetivos confirmados via <code>sudo sshd -T</code>. Por fim, comprovou-se a rejeição imediata de tentativas por senha e como <code>root</code> (<code>Permission denied (publickey)</code>) e o acesso bem-sucedido de <code>mariana</code> com a chave privada.</li>
+  </ol>
+
+  <figure>
+    <img src="evidencias/07-usuario-admin.png" alt="Criação do usuário administrativo mariana">
+    <figcaption><strong>Figura 6:</strong> Criação do usuário administrativo <code>mariana</code> e inclusão no grupo <code>sudo</code>, validada por <code>id mariana</code>.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="evidencias/08-chave-ssh-ed25519.png" alt="Geração do par de chaves SSH Ed25519">
+    <figcaption><strong>Figura 7:</strong> Geração do par de chaves criptográficas Ed25519 na máquina hospedeira via <code>ssh-keygen</code>.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="evidencias/09-ssh-hardening-config.png" alt="Configuração aplicada e validada no sshd_config">
+    <figcaption><strong>Figura 8:</strong> Validação sintática (<code>sshd -t</code>), verificação dos parâmetros efetivos em execução (<code>sshd -T</code>) e diretivas aplicadas em <code>/etc/ssh/sshd_config</code>.</figcaption>
+  </figure>
+
+  <figure>
+    <img src="evidencias/10-ssh-validacao.png" alt="Teste de bloqueio de senha/root e login com chave privada">
+    <figcaption><strong>Figura 9:</strong> Comprovação do bloqueio de autenticação sem chave para <code>mariana</code> e <code>root</code> (<code>Permission denied (publickey)</code>) e acesso autenticado de <code>mariana</code> via chave privada Ed25519.</figcaption>
+  </figure>
+
+  <h3>3.2 Etapa 3 — Configuração do Firewall UFW</h3>
+  <p>
+    Para restringir o tráfego de rede ao mínimo estritamente necessário, configurou-se o <strong>UFW (Uncomplicated Firewall)</strong> com política padrão de negação para conexões de entrada (<code>default deny incoming</code>) e permissão para conexões de saída (<code>default allow outgoing</code>). Antes da ativação, liberou-se explicitamente apenas a porta <code>22/tcp</code> (SSH), evitando perda de conectividade administrativa.
+  </p>
+
+  <pre><code>sudo apt install -y ufw
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 22/tcp comment 'SSH'
+sudo ufw --force enable</code></pre>
+
+  <figure>
+    <img src="evidencias/11-ufw-firewall.png" alt="Regras ativas no firewall UFW">
+    <figcaption><strong>Figura 10:</strong> Firewall UFW ativo (<code>sudo ufw status verbose</code> e <code>numbered</code>), com política <code>deny (incoming)</code>, <code>allow (outgoing)</code> e liberação exclusiva da porta <code>22/tcp</code> (IPv4 e IPv6).</figcaption>
+  </figure>
+
+  <h3>3.3 Etapa 4 — Proteção contra Força Bruta com Fail2ban</h3>
+  <p>
+    Para mitigar tentativas repetidas de invasão ou enumeração contra o serviço SSH, instalou-se o <strong>Fail2ban</strong> e criou-se o arquivo de configuração local <code>/etc/fail2ban/jail.local</code> (preservando o arquivo padrão <code>jail.conf</code> contra sobrescritas em atualizações). A jail <code>sshd</code> foi habilitada monitorando <code>/var/log/auth.log</code> com limite de <strong>3 tentativas falhas</strong> (<code>maxretry = 3</code>) dentro de um intervalo de detecção de <strong>10 minutos</strong> (<code>findtime = 10m</code>) e tempo de bloqueio de <strong>1 hora</strong> (<code>bantime = 1h</code>).
+  </p>
+
+  <figure>
+    <img src="evidencias/12-fail2ban-sshd.png" alt="Configuração e status da jail sshd no Fail2ban">
+    <figcaption><strong>Figura 11:</strong> Arquivo <code>/etc/fail2ban/jail.local</code>, serviço <code>fail2ban.service</code> ativo e estado operacional da jail <code>sshd</code> via <code>fail2ban-client status sshd</code>.</figcaption>
+  </figure>
+
+  <h3>3.4 Etapa 5 — Atualizações Automáticas de Segurança</h3>
+  <p>
+    Garantiu-se a instalação e ativação do pacote <strong><code>unattended-upgrades</code></strong> por meio de <code>dpkg-reconfigure -plow unattended-upgrades</code>, seguido de execução manual imediata (<code>sudo unattended-upgrade -v</code>) para validar a aplicação dos patches pendentes e popular os registros de auditoria.
+  </p>
+  <ul>
+    <li><strong>Arquivos de configuração identificados:</strong>
+      <ul>
+        <li><code>/etc/apt/apt.conf.d/20auto-upgrades</code> — define a periodicidade automática diária (<code>APT::Periodic::Update-Package-Lists "1"</code> e <code>APT::Periodic::Unattended-Upgrade "1"</code>).</li>
+        <li><code>/etc/apt/apt.conf.d/50unattended-upgrades</code> — define as origens permitidas (como <code>jammy-security</code>), listas de exceção, limpeza automática e política de reinicialização.</li>
+      </ul>
+    </li>
+    <li><strong>Registros de execução (logs):</strong> localizados em <code>/var/log/unattended-upgrades/</code>, especialmente <code>unattended-upgrades.log</code> e <code>unattended-upgrades-dpkg.log</code> (com acesso restrito a <code>root:adm</code>). Os logs comprovaram a atualização automática de pacotes críticos de segurança como <code>curl</code>, <code>libc6</code>, <code>libkrb5</code>, <code>rsync</code> e <code>vim</code>.</li>
+  </ul>
+
+  <figure>
+    <img src="evidencias/13-unattended-upgrades.png" alt="Configuração e logs do unattended-upgrades">
+    <figcaption><strong>Figura 12:</strong> Verificação dos arquivos de configuração, serviço ativo e registros reais de atualização em <code>/var/log/unattended-upgrades/unattended-upgrades.log</code>.</figcaption>
+  </figure>
+
+  <h3>3.5 Etapa 6 — Princípio do Menor Privilégio</h3>
+  <p>
+    Com o login direto de <code>root</code> bloqueado no SSH, todas as tarefas administrativas passam a ser executadas a partir da conta nominal <code>mariana</code>, recorrendo à elevação pontual de privilégios com <code>sudo</code> apenas quando estritamente necessário — o que garante rastreabilidade individual em logs de auditoria e reduz o risco de erros destrutivos.
+  </p>
+  <p>
+    Para demonstrar o controle granular de acesso no sistema de arquivos, criou-se o diretório restrito <code>/srv/confidencial</code> contendo o arquivo <code>segredo.txt</code>, aplicando-se propriedade exclusiva (<code>chown -R mariana:mariana /srv/confidencial</code>) e permissões restritivas (<code>chmod 700</code> para o diretório e <code>chmod 600</code> para o arquivo). Testou-se o acesso tanto como <code>mariana</code> (leitura bem-sucedida) quanto simulando outro usuário do sistema (<code>sudo -u vagrant ls /srv/confidencial</code>), que recebeu <code>Permission denied</code>.
+  </p>
+
+  <div class="callout">
+    <strong>Como essas medidas reduzem riscos de acesso indevido:</strong> a separação entre operação cotidiana sem privilégios e elevação auditada via <code>sudo</code> impede que um processo ou sessão comprometida tenha controle irrestrito imediato sobre o sistema operacional. Complementarmente, o uso de <code>chown</code> e <code>chmod</code> (<code>700</code>/<code>600</code>) impõe isolamento entre usuários locais, impedindo que outras contas ou serviços comprometidos leiam, listem ou alterem arquivos confidenciais.
+  </div>
+
+  <figure>
+    <img src="evidencias/14-menor-privilegio.png" alt="Demonstração de sudo, chown, chmod e bloqueio de acesso a outro usuário">
+    <figcaption><strong>Figura 13:</strong> Uso de conta administrativa com <code>sudo</code>, permissões <code>drwx------</code> (700) e <code>-rw-------</code> (600) em <code>/srv/confidencial</code>, leitura por <code>mariana</code> e negação (<code>Permission denied</code>) ao usuário <code>vagrant</code>.</figcaption>
+  </figure>
+
+  <!-- 5. AUDITORIA LYNIS -->
+  <h2 class="page-break">4. Auditoria de Segurança com Lynis — Antes vs. Depois (Etapa 7)</h2>
+  <p>
+    A ferramenta de auditoria <strong>Lynis 3.0.7</strong> foi instalada e executada em dois momentos: primeiro <strong>antes</strong> de qualquer alteração de hardening (estado original da VM) e novamente <strong>após</strong> a conclusão de todas as etapas (1 a 6). A comparação direta dos relatórios gerados (<code>/var/log/lynis-report.dat</code>) evidencia ganhos expressivos na postura de segurança do servidor.
+  </p>
+
+  <div class="kpi-row">
+    <div class="kpi-card">
+      <div class="kpi-label">Hardening Index</div>
+      <div class="kpi-value">59 &rarr; 74</div>
+      <div class="kpi-delta">+15 pontos (+25,4%)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avisos (Warnings)</div>
+      <div class="kpi-value">2 &rarr; 0</div>
+      <div class="kpi-delta">100% eliminados</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Sugestões (Suggestions)</div>
+      <div class="kpi-value">50 &rarr; 39</div>
+      <div class="kpi-delta">-11 sugestões (-22%)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Testes Realizados</div>
+      <div class="kpi-value">254 &rarr; 255</div>
+      <div class="kpi-delta">Cobertura ampliada</div>
+    </div>
+  </div>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Indicador Lynis</th>
+        <th>Antes do Hardening</th>
+        <th>Depois do Hardening</th>
+        <th>Análise da Evolução</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Hardening Index</strong></td>
+        <td><strong>59</strong></td>
+        <td><strong>74</strong></td>
+        <td>Aumento de 15 pontos refletindo proteção de SSH, firewall ativo, Fail2ban e pacotes atualizados.</td>
+      </tr>
+      <tr>
+        <td><strong>Warnings</strong></td>
+        <td><strong>2</strong> (<code>PKGS-7392</code>, <code>FIRE-4512</code>)</td>
+        <td><strong>0</strong></td>
+        <td>Ambos os alertas críticos (pacotes vulneráveis e firewall sem regras ativas) foram totalmente eliminados.</td>
+      </tr>
+      <tr>
+        <td><strong>Suggestions</strong></td>
+        <td><strong>50</strong></td>
+        <td><strong>39</strong></td>
+        <td>Resolvidas 12 sugestões (<code>DEB-0880</code>, <code>PKGS-7392</code> e 9 diretivas de <code>SSH-7408</code>); surgiu 1 sugestão informativa de revisão de regras de firewall (<code>FIRE-4513</code>).</td>
+      </tr>
+      <tr>
+        <td><strong>Testes Executados</strong></td>
+        <td>254</td>
+        <td>255</td>
+        <td>Inclusão de checagens adicionais decorrentes dos novos controles ativos.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <img src="evidencias/05-lynis-antes.png" alt="Resultado inicial da auditoria Lynis - Hardening index 59">
+    <figcaption><strong>Figura 14:</strong> Auditoria inicial com Lynis <strong>antes</strong> do hardening — <code>Hardening index: 59</code> (254 testes, 2 warnings e 50 sugestões).</figcaption>
+  </figure>
+
+  <figure>
+    <img src="evidencias/15-lynis-depois.png" alt="Resultado final da auditoria Lynis - Hardening index 74">
+    <figcaption><strong>Figura 15:</strong> Auditoria final com Lynis <strong>depois</strong> do hardening — <code>Hardening index: 74</code> (255 testes, 0 warnings e 39 sugestões).</figcaption>
+  </figure>
+
+  <h3>4.1 Análise das Principais Recomendações Identificadas pelo Lynis</h3>
+  <p>
+    A tabela abaixo detalha seis recomendações relevantes apontadas pelo Lynis (superando o mínimo de três exigido), sua importância para a segurança do servidor e o status de implementação nesta atividade:
+  </p>
+
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th style="width: 14%;">Código Lynis</th>
+        <th style="width: 24%;">Recomendação</th>
+        <th style="width: 44%;">Importância para a Segurança</th>
+        <th style="width: 18%;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>FIRE-4512</code><br>(Warning)</td>
+        <td>Ativar regras de firewall (módulos iptables sem regras ativas)</td>
+        <td>Sem regras de filtragem, qualquer serviço acidentalmente iniciado fica exposto à rede. O firewall implementa o controle perimetral de entrada e saída.</td>
+        <td><span class="tag-ok">Implementada</span><br><small>Etapa 3 (UFW)</small></td>
+      </tr>
+      <tr>
+        <td><code>PKGS-7392</code><br>(Warning / Suggestion)</td>
+        <td>Atualizar pacotes vulneráveis e habilitar <code>unattended-upgrades</code></td>
+        <td>Pacotes desatualizados contêm vulnerabilidades públicas conhecidas (CVEs) frequentemente exploradas por bots. Correções automáticas reduzem a janela de exposição.</td>
+        <td><span class="tag-ok">Implementada</span><br><small>Etapa 5</small></td>
+      </tr>
+      <tr>
+        <td><code>DEB-0880</code><br>(Suggestion)</td>
+        <td>Instalar <code>fail2ban</code> para banir hosts com múltiplas falhas de autenticação</td>
+        <td>Bloqueia dinamicamente origens que realizam ataques de força bruta e <em>credential stuffing</em> contra o SSH, complementando as regras estáticas do firewall.</td>
+        <td><span class="tag-ok">Implementada</span><br><small>Etapa 4</small></td>
+      </tr>
+      <tr>
+        <td><code>SSH-7408</code><br>(Suggestion)</td>
+        <td>Endurecer parâmetros do OpenSSH (<code>MaxAuthTries</code>, <code>X11Forwarding</code>, <code>LogLevel</code>, etc.)</td>
+        <td>Restringe tentativas de autenticação, desativa túneis e encaminhamentos desnecessários e amplia a visibilidade de auditoria nos logs do SSH.</td>
+        <td><span class="tag-ok">Implementada</span><br><small>Etapa 2 (exceto troca de porta)</small></td>
+      </tr>
+      <tr>
+        <td><code>AUTH-9262</code><br>(Suggestion)</td>
+        <td>Instalar módulo PAM de verificação de força de senha (<code>libpam-pwquality</code>)</td>
+        <td>Impede que usuários locais criem senhas fracas, curtas ou previsíveis, reforçando a proteção do acesso local e do comando <code>sudo</code>.</td>
+        <td><span class="tag-pending">Não implementada</span><br><small>Recomendada em produção</small></td>
+      </tr>
+      <tr>
+        <td><code>HRDN-7230</code> / <code>BOOT-5122</code><br>(Suggestions)</td>
+        <td>Instalar scanner de malware/rootkit (<code>rkhunter</code>/<code>chkrootkit</code>) e proteger GRUB com senha</td>
+        <td>Detecta modificações maliciosas e rootkits no sistema de arquivos, enquanto a senha no GRUB impede que invasores com acesso físico/console alterem o boot para modo <em>single-user</em>.</td>
+        <td><span class="tag-pending">Não implementada</span><br><small>Fora do escopo básico; recomendada em produção</small></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <!-- 6. PESQUISA COMPLEMENTAR -->
+  <h2>5. Pesquisa Complementar</h2>
+
+  <div class="qa-item">
+    <div class="q-title">1. Qual a diferença entre UFW, IPTables e Nftables?</div>
+    <p>
+      Todos atuam sobre o subsistema de filtragem de pacotes do kernel Linux (<strong>Netfilter</strong>), mas em camadas diferentes. O <strong>IPTables</strong> é a ferramenta legada de linha de comando que gerencia tabelas separadas por protocolo (<code>iptables</code> para IPv4, <code>ip6tables</code> para IPv6, <code>arptables</code>, <code>ebtables</code>), exigindo regras mais verbosas. O <strong>Nftables</strong> é o sucessor moderno do IPTables no kernel Linux, unificando IPv4/IPv6/ARP/bridge em uma única sintaxe mais limpa, com melhor desempenho (uso de conjuntos/maps e menor sobrecarga de avaliação). Já o <strong>UFW (Uncomplicated Firewall)</strong> não substitui o Netfilter: ele é um <em>frontend</em> simplificado (muito usado no Ubuntu/Debian) que traduz comandos amigáveis como <code>ufw allow 22/tcp</code> em regras subjacentes de IPTables/Nftables, reduzindo erros humanos de configuração.
+    </p>
+  </div>
+
+  <div class="qa-item">
+    <div class="q-title">2. Por que a autenticação por chaves SSH é recomendada em vez da autenticação exclusivamente por senha?</div>
+    <p>
+      A autenticação por chaves assimétricas (como <strong>Ed25519</strong> ou <strong>RSA 4096 bits</strong>) oferece entropia criptográfica ordens de grandeza superior a senhas humanas, tornando ataques de força bruta e dicionário computacionalmente inviáveis. Além disso, a chave privada <strong>nunca trafega pela rede</strong> (a autenticação ocorre por prova criptográfica de desafio-resposta), eliminando riscos de reutilização de senhas, senhas fracas ou captura de credenciais em servidores comprometidos. Também facilita automação segura (CI/CD, Ansible) e revogação granular por chave em <code>authorized_keys</code>.
+    </p>
+  </div>
+
+  <div class="qa-item">
+    <div class="q-title">3. Qual a função do Fail2ban e como ele complementa o firewall?</div>
+    <p>
+      O <strong>Fail2ban</strong> é um sistema de prevenção de intrusão baseado em logs (HIPS): ele monitora continuamente arquivos de log (como <code>/var/log/auth.log</code>) em busca de padrões suspeitos, como múltiplas falhas de autenticação, e aplica automaticamente banimentos temporários ou permanentes ao IP de origem. Ele complementa o firewall porque o firewall tradicional (UFW/Nftables) aplica <strong>regras estáticas</strong> — por exemplo, a porta <code>22/tcp</code> precisa permanecer aberta para administração legítima. O Fail2ban adiciona <strong>defesa dinâmica e comportamental</strong>, bloqueando no próprio firewall apenas os IPs que demonstram comportamento abusivo naquela porta legítima.
+    </p>
+  </div>
+
+  <div class="qa-item">
+    <div class="q-title">4. Qual a importância das atualizações automáticas de segurança?</div>
+    <p>
+      Vulnerabilidades críticas em bibliotecas e serviços (como OpenSSH, OpenSSL, glibc e kernel) passam a ser exploradas de forma automatizada poucas horas ou dias após sua divulgação pública. As atualizações automáticas de segurança (<code>unattended-upgrades</code>) reduzem drasticamente a <strong>janela de exposição</strong> entre a publicação do patch pelo mantenedor da distribuição e sua aplicação no servidor, diminuindo a dependência de intervenção manual constante e mitigando riscos de invasão por falhas já corrigidas.
+    </p>
+  </div>
+
+  <div class="qa-item">
+    <div class="q-title">5. O que significa o princípio do menor privilégio?</div>
+    <p>
+      O princípio do menor privilégio (<em>Principle of Least Privilege — PoLP</em>) estabelece que todo usuário, processo ou serviço deve possuir <strong>apenas as permissões mínimas estritamente necessárias</strong> para desempenhar sua função, e pelo menor tempo possível. Na prática Linux, isso significa evitar o uso cotidiano da conta <code>root</code>, conceder elevação pontual e auditada via <code>sudo</code> e restringir permissões de arquivos e diretórios com <code>chown</code> e <code>chmod</code>, limitando o raio de impacto (<em>blast radius</em>) caso uma conta ou aplicação seja comprometida.
+    </p>
+  </div>
+
+  <div class="qa-item">
+    <div class="q-title">6. Qual a importância de ferramentas de auditoria como o Lynis?</div>
+    <p>
+      Ferramentas de auditoria automatizada como o <strong>Lynis</strong> permitem avaliar de forma sistemática, repetível e objetiva a conformidade e a postura de segurança de um servidor Linux contra boas práticas de mercado (como benchmarks CIS). Elas revelam configurações inseguras ocultas, pacotes vulneráveis, serviços expostos e permissões inadequadas que facilmente passariam despercebidas em revisões manuais, fornecendo métricas comparáveis (como o <em>Hardening Index</em>) para acompanhar a evolução contínua do ambiente em ciclos DevSecOps.
+    </p>
+  </div>
+
+  <div class="qa-item">
+    <div class="q-title">7. Quais medidas de segurança adicionais podem ser aplicadas às senhas utilizando módulos PAM?</div>
+    <p>
+      O <strong>PAM (Pluggable Authentication Modules)</strong> permite reforçar políticas de senhas e autenticação no Linux com diversos módulos especializados:
+      <strong>(a) Complexidade e qualidade de senha</strong> via <code>pam_pwquality</code> (ou <code>pam_cracklib</code>), exigindo comprimento mínimo, classes de caracteres (maiúsculas, minúsculas, números, símbolos) e rejeitando palavras de dicionário;
+      <strong>(b) Histórico e não reutilização de senhas</strong> via <code>pam_pwhistory</code> (parâmetro <code>remember=N</code>), impedindo a repetição das últimas senhas usadas;
+      <strong>(c) Bloqueio de conta após falhas consecutivas</strong> via <code>pam_faillock</code> (sucessor do <code>pam_tally2</code>), travando temporariamente logins locais ou via <code>sudo</code> sob tentativa de força bruta;
+      <strong>(d) Atraso progressivo entre falhas</strong> via <code>pam_faildelay</code> e <strong>autenticação multifator (MFA/TOTP)</strong> via <code>libpam-google-authenticator</code>;
+      <strong>(e) Hashing forte</strong> configurado em <code>pam_unix</code> (SHA-512/yescrypt) com maior número de rodadas.
+    </p>
+  </div>
+
+  <!-- 7. CONCLUSÃO -->
+  <h2>6. Conclusão</h2>
+  <p>
+    A atividade permitiu implementar na prática uma arquitetura de <strong>defesa em profundidade</strong> em um servidor Ubuntu Server 22.04 LTS, partindo do inventário inicial até a validação por auditoria independente. As principais melhorias concretizadas foram:
+  </p>
+  <ul>
+    <li><strong>Redução da superfície de ataque:</strong> inventário completo de portas/serviços e remoção dos clientes inseguros em texto claro (<code>telnet</code>, <code>ftp</code> e <code>tnftp</code>).</li>
+    <li><strong>Proteção robusta do acesso administrativo:</strong> migração para conta nominal com <code>sudo</code> (<code>mariana</code>), autenticação exclusiva por chave assimétrica <strong>Ed25519</strong>, bloqueio de <code>root</code> e de login por senha, e endurecimento abrangente do OpenSSH.</li>
+    <li><strong>Controle de tráfego e resposta a intrusões:</strong> ativação do firewall UFW em modo <em>default-deny</em> liberando apenas SSH (<code>22/tcp</code>), somado ao monitoramento ativo do Fail2ban contra força bruta.</li>
+    <li><strong>Continuidade e isolamento:</strong> atualizações automáticas de segurança com aplicação comprovada de patches críticos via <code>unattended-upgrades</code> e aplicação prática do princípio do menor privilégio com <code>chown</code> e <code>chmod</code>.</li>
+    <li><strong>Melhoria mensurável em auditoria:</strong> elevação do <strong>Hardening Index do Lynis de 59 para 74 (+15 pontos)</strong>, eliminação de <strong>100% dos avisos críticos (2 &rarr; 0)</strong> e redução das sugestões de 50 para 39.</li>
+  </ul>
+
+  <h3>Dificuldades encontradas e soluções aplicadas</h3>
+  <ul>
+    <li><strong>Interface de rede privada no primeiro boot:</strong> na inicialização inicial do Vagrant, a interface Host-Only (<code>192.168.56.10</code>) e o hostname não haviam sido aplicados, causando falha no teste de <code>ping</code>. A execução de <code>vagrant reload</code> aplicou corretamente a placa <code>enp0s8</code> e o hostname <code>ubuntu-hardening</code>, após o que o snapshot <code>inicial</code> foi recriado no estado íntegro.</li>
+    <li><strong>Prioridade de arquivos no OpenSSH do Ubuntu 22.04:</strong> foi necessário considerar o diretório <code>/etc/ssh/sshd_config.d/</code> (incluído no topo do <code>sshd_config</code>) e validar o comportamento real com <code>sudo sshd -T</code> para garantir que <code>PasswordAuthentication no</code> não fosse sobrescrito por configurações do cloud-init.</li>
+    <li><strong>Permissões restritas de logs do sistema:</strong> ao tentar inspecionar <code>/var/log/unattended-upgrades/</code> como usuário comum <code>mariana</code>, o sistema retornou <code>Permission denied</code> por segurança (diretório restrito a <code>root:adm</code>), solucionado mediante elevação auditada via <code>sudo</code>.</li>
+    <li><strong>Pausa acidental no terminal Windows:</strong> cliques na janela do PowerShell ativaram o modo "Selecionar" (Edição Rápida), pausando a saída durante o <code>apt</code>; a retomada com <code>Esc</code> permitiu concluir as execuções sem inconsistências.</li>
+  </ul>
+
+  <div class="footer-note">
+    Relatório gerado como entrega individual da Atividade Prática — Hardening e Auditoria de Servidores Linux (DevSecOps e Segurança da Infra) — Aluna: Mariana Monteiro.
+  </div>
+
+</body>
+</html>
